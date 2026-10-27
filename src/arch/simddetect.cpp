@@ -61,6 +61,8 @@
 #    include <sys/auxv.h>
 #  elif defined(HAVE_ELF_AUX_INFO)
 #    include <sys/auxv.h>
+#  elif defined(__APPLE__)
+#    include <sys/sysctl.h>
 #  endif
 #endif
 
@@ -236,6 +238,11 @@ SIMDDetect::SIMDDetect() {
   unsigned long hwcap = 0;
   elf_aux_info(AT_HWCAP, &hwcap, sizeof hwcap);
   neon_available_ = hwcap & HWCAP_NEON;
+#  elif defined(__APPLE__)
+  int neon = 0;
+  size_t size = sizeof neon;
+  if (sysctlbyname("hw.optional.neon", &neon, &size, NULL, 0) == 0)
+    neon_available_ = neon != 0;
 #  endif
 #endif
 
